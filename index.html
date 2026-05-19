@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notepad++ — Mac Edition</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #1e1e2e;
+    --bg2: #181825;
+    --bg3: #313244;
+    --bg4: #45475a;
+    --text: #cdd6f4;
+    --text2: #a6adc8;
+    --text3: #6c7086;
+    --accent: #89b4fa;
+    --accent2: #cba6f7;
+    --green: #a6e3a1;
+    --yellow: #f9e2af;
+    --red: #f38ba8;
+    --orange: #fab387;
+    --teal: #94e2d5;
+    --border: #313244;
+    --tab-active: #1e1e2e;
+    --tab-inactive: #181825;
+    --line-num: #45475a;
+    --selection: #45475a55;
+    --gutter: 52px;
+    --toolbar-h: 38px;
+    --tab-h: 34px;
+    --status-h: 24px;
+  }
+
+  body {
+    font-family: 'SF Mono', 'Monaco', 'Cascadia Code', 'Fira Code', monospace;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-size: 13px;
+    user-select: none;
+  }
+
+  /* ─── MENUBAR ─── */
+  #menubar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 8px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .menu-item {
+    padding: 2px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text2);
+    position: relative;
+  }
+  .menu-item:hover { background: var(--bg3); color: var(--text); }
+  .app-title {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.05em;
+  }
+
+  /* ─── TOOLBAR ─── */
+  #toolbar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    height: var(--toolbar-h);
+    padding: 0 8px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .tb-btn {
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--text2);
+    font-size: 15px;
+    border: none;
+    background: transparent;
+    transition: background 0.1s, color 0.1s;
+  }
+  .tb-btn:hover { background: var(--bg3); color: var(--text); }
+  .tb-sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+  .tb-label {
+    font-size: 11px;
+    color: var(--text3);
+    margin-left: 8px;
+    padding: 3px 8px;
+    background: var(--bg3);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #lang-select {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    outline: none;
+  }
+  #lang-select option { background: var(--bg2); }
+
+  /* ─── TABS ─── */
+  #tab-bar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    height: var(--tab-h);
+    padding: 0 4px;
+    gap: 2px;
+    overflow-x: auto;
+    flex-shrink: 0;
+    scrollbar-width: none;
+  }
+  #tab-bar::-webkit-scrollbar { display: none; }
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px 0 14px;
+    height: 28px;
+    border-radius: 6px 6px 0 0;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text3);
+    background: var(--tab-inactive);
+    border: 1px solid transparent;
+    border-bottom: none;
+    white-space: nowrap;
+    position: relative;
+    transition: color 0.1s;
+    flex-shrink: 0;
+  }
+  .tab:hover { color: var(--text2); }
+  .tab.active {
+    background: var(--tab-active);
+    color: var(--text);
+    border-color: var(--border);
+    border-bottom-color: var(--tab-active);
+  }
+  .tab.modified .tab-name::after { content: ' ●'; color: var(--yellow); font-size: 10px; }
+  .tab-close {
+    width: 16px; height: 16px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 3px;
+    font-size: 11px;
+    color: var(--text3);
+    opacity: 0;
+    transition: opacity 0.1s, background 0.1s;
+  }
+  .tab:hover .tab-close { opacity: 1; }
+  .tab-close:hover { background: var(--bg4); color: var(--red); opacity: 1; }
+  .tab-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  #new-tab-btn {
+    width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--text3);
+    font-size: 16px;
+    flex-shrink: 0;
+    align-self: center;
+    transition: background 0.1s, color 0.1s;
+  }
+  #new-tab-btn:hover { background: var(--bg3); color: var(--text); }
+
+  /* ─── MAIN EDITOR AREA ─── */
+  #editor-area {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ─── FILE TREE ─── */
+  #file-tree {
+    width: 200px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  #file-tree.hidden { display: none; }
+  .tree-header {
+    padding: 8px 12px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tree-item {
+    padding: 4px 12px 4px 20px;
+    font-size: 12px;
+    color: var(--text2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.1s;
+  }
+  .tree-item:hover { background: var(--bg3); color: var(--text); }
+  .tree-item.active { background: var(--bg3); color: var(--accent); }
+  .tree-icon { font-size: 12px; width: 14px; }
+
+  /* ─── EDITOR WRAPPER ─── */
+  #editor-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ─── FIND BAR ─── */
+  #find-bar {
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 12px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  #find-bar.visible { display: flex; }
+  #find-input, #replace-input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: inherit;
+    outline: none;
+    width: 180px;
+  }
+  #find-input:focus, #replace-input:focus { border-color: var(--accent); }
+  .find-btn {
+    padding: 3px 10px;
+    background: var(--bg4);
+    border: none;
+    border-radius: 4px;
+    color: var(--text2);
+    font-size: 11px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .find-btn:hover { background: var(--accent); color: var(--bg); }
+  #find-count { font-size: 11px; color: var(--text3); margin-left: 4px; }
+
+  /* ─── CODE EDITOR ─── */
+  #code-container {
+    flex: 1;
+    display: flex;
+    overflow: auto;
+    position: relative;
+  }
+  #line-numbers {
+    background: var(--bg);
+    color: var(--line-num);
+    padding: 12px 0;
+    text-align: right;
+    font-size: 13px;
+    line-height: 1.6;
+    min-width: var(--gutter);
+    user-select: none;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .line-num {
+    padding: 0 10px 0 8px;
+    display: block;
+    height: 20.8px;
+    cursor: pointer;
+  }
+  .line-num:hover { color: var(--text2); }
+  .line-num.active { color: var(--accent); }
+  #editor {
+    flex: 1;
+    background: var(--bg);
+    color: var(--text);
+    border: none;
+    outline: none;
+    padding: 12px 16px;
+    font-family: 'SF Mono', 'Monaco', 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    resize: none;
+    tab-size: 2;
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow-x: auto;
+    caret-color: var(--accent);
+    selection: var(--selection);
+    width: 100%;
+  }
+  #editor::selection { background: var(--selection); }
+  #editor:focus { outline: none; }
+
+  /* ─── STATUS BAR ─── */
+  #status-bar {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    height: var(--status-h);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 16px;
+    font-size: 11px;
+    color: var(--text3);
+    flex-shrink: 0;
+  }
+  .status-item { display: flex; align-items: center; gap: 4px; }
+  .status-sep { width: 1px; height: 12px; background: var(--border); }
+  #status-lang { color: var(--accent); font-weight: 500; }
+  #status-pos { margin-left: auto; }
+  #status-encoding { color: var(--text3); }
+
+  /* ─── CONTEXT MENU ─── */
+  #ctx-menu {
+    position: fixed;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px;
+    z-index: 1000;
+    display: none;
+    min-width: 160px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .ctx-item {
+    padding: 6px 12px;
+    font-size: 12px;
+    color: var(--text2);
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .ctx-item:hover { background: var(--bg4); color: var(--text); }
+  .ctx-shortcut { color: var(--text3); font-size: 11px; }
+  .ctx-sep { height: 1px; background: var(--border); margin: 3px 4px; }
+
+  /* ─── MINI MAP ─── */
+  #minimap {
+    width: 80px;
+    background: var(--bg);
+    border-left: 1px solid var(--border);
+    overflow: hidden;
+    flex-shrink: 0;
+    position: relative;
+    cursor: pointer;
+  }
+  #minimap.hidden { display: none; }
+  #minimap-canvas {
+    width: 100%;
+    opacity: 0.6;
+  }
+  #minimap-viewport {
+    position: absolute;
+    left: 0; right: 0;
+    background: rgba(137,180,250,0.1);
+    border: 1px solid rgba(137,180,250,0.2);
+    pointer-events: none;
+  }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 500;
+  }
+  .modal-overlay.visible { display: flex; }
+  .modal {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    min-width: 320px;
+    max-width: 480px;
+  }
+  .modal h3 { font-size: 14px; margin-bottom: 12px; color: var(--text); font-weight: 500; }
+  .modal input, .modal select, .modal textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    margin-bottom: 10px;
+  }
+  .modal input:focus, .modal select:focus { border-color: var(--accent); }
+  .modal-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+  .modal-btn {
+    padding: 6px 16px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+  }
+  .modal-btn.primary { background: var(--accent); color: var(--bg); }
+  .modal-btn.secondary { background: var(--bg4); color: var(--text2); }
+
+  /* ─── NOTIFICATIONS ─── */
+  #notif {
+    position: fixed;
+    bottom: 32px;
+    right: 16px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: var(--text);
+    z-index: 999;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  #notif.show { opacity: 1; }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #585b70; }
+</style>
+</head>
+<body>
+
+<!-- MENUBAR -->
+<div id="menubar">
+  <div class="menu-item" onclick="menuAction('file')">File</div>
+  <div class="menu-item" onclick="menuAction('edit')">Edit</div>
+  <div class="menu-item" onclick="menuAction('view')">View</div>
+  <div class="menu-item" onclick="menuAction('search')">Search</div>
+  <div class="menu-item" onclick="menuAction('format')">Format</div>
+  <div class="menu-item" onclick="menuAction('macro')">Macro</div>
+  <div class="menu-item" onclick="menuAction('plugins')">Plugins</div>
+  <span class="app-title">Notepad++ — Mac Edition</span>
+</div>
+
+<!-- TOOLBAR -->
+<div id="toolbar">
+  <button class="tb-btn" onclick="newFile()" title="New (⌘N)">📄</button>
+  <button class="tb-btn" onclick="openFile()" title="Open (⌘O)">📂</button>
+  <button class="tb-btn" onclick="saveFile()" title="Save (⌘S)">💾</button>
+  <button class="tb-btn" onclick="saveAs()" title="Save As (⌘⇧S)">🗂</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="document.execCommand('cut')" title="Cut (⌘X)">✂️</button>
+  <button class="tb-btn" onclick="document.execCommand('copy')" title="Copy (⌘C)">📋</button>
+  <button class="tb-btn" onclick="document.execCommand('paste')" title="Paste (⌘V)">📌</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="undoAction()" title="Undo (⌘Z)">↩️</button>
+  <button class="tb-btn" onclick="redoAction()" title="Redo (⌘Y)">↪️</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="toggleFind()" title="Find (⌘F)">🔍</button>
+  <button class="tb-btn" onclick="toggleTree()" title="Toggle File Panel">🗄</button>
+  <button class="tb-btn" onclick="toggleMinimap()" title="Toggle Minimap">🗺</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="increaseFontSize()" title="Zoom In (⌘+)">🔎</button>
+  <button class="tb-btn" onclick="decreaseFontSize()" title="Zoom Out (⌘-)">🔬</button>
+  <div class="tb-sep"></div>
+  <select id="lang-select" onchange="setLanguage(this.value)" title="Language Mode">
+    <option value="plain">Plain Text</option>
+    <option value="html" selected>HTML</option>
+    <option value="css">CSS</option>
+    <option value="js">JavaScript</option>
+    <option value="python">Python</option>
+    <option value="java">Java</option>
+    <option value="json">JSON</option>
+    <option value="xml">XML</option>
+    <option value="markdown">Markdown</option>
+    <option value="sql">SQL</option>
+    <option value="bash">Bash / Shell</option>
+    <option value="r">R</option>
+  </select>
+</div>
+
+<!-- TABS -->
+<div id="tab-bar">
+  <div id="new-tab-btn" onclick="newFile()" title="New Tab">+</div>
+</div>
+
+<!-- FIND BAR -->
+<div id="find-bar">
+  <span style="font-size:11px;color:var(--text3)">Find:</span>
+  <input id="find-input" type="text" placeholder="Search..." onkeydown="findKeydown(event)" />
+  <span style="font-size:11px;color:var(--text3)">Replace:</span>
+  <input id="replace-input" type="text" placeholder="Replace with..." />
+  <button class="find-btn" onclick="findNext()">Next</button>
+  <button class="find-btn" onclick="findPrev()">Prev</button>
+  <button class="find-btn" onclick="replaceOne()">Replace</button>
+  <button class="find-btn" onclick="replaceAll()">Replace All</button>
+  <span id="find-count"></span>
+  <button class="find-btn" onclick="toggleFind()" style="margin-left:auto">✕</button>
+</div>
+
+<!-- EDITOR AREA -->
+<div id="editor-area">
+  <div id="file-tree">
+    <div class="tree-header">
+      <span>Files</span>
+      <span style="cursor:pointer;font-size:14px" onclick="toggleTree()">✕</span>
+    </div>
+    <div id="tree-list"></div>
+  </div>
+
+  <div id="editor-wrapper">
+    <div id="code-container">
+      <div id="line-numbers"></div>
+      <textarea id="editor" spellcheck="false"
+        oninput="onEdit()"
+        onscroll="syncScroll()"
+        onkeydown="handleKey(event)"
+        onmouseup="updateCursor()"
+        onkeyup="updateCursor()"
+        onclick="updateCursor()"
+        oncontextmenu="showCtxMenu(event)"
+      ></textarea>
+      <div id="minimap">
+        <canvas id="minimap-canvas"></canvas>
+        <div id="minimap-viewport"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STATUS BAR -->
+<div id="status-bar">
+  <span class="status-item" id="status-lang">HTML</span>
+  <div class="status-sep"></div>
+  <span class="status-item" id="status-lines">1 lines</span>
+  <div class="status-sep"></div>
+  <span class="status-item" id="status-words">0 words</span>
+  <div class="status-sep"></div>
+  <span class="status-item" id="status-chars">0 chars</span>
+  <div class="status-sep"></div>
+  <span class="status-item" id="status-encoding">UTF-8</span>
+  <span class="status-item" id="status-pos" style="margin-left:auto">Ln 1, Col 1</span>
+</div>
+
+<!-- CONTEXT MENU -->
+<div id="ctx-menu">
+  <div class="ctx-item" onclick="ctxCut()"><span>Cut</span><span class="ctx-shortcut">⌘X</span></div>
+  <div class="ctx-item" onclick="ctxCopy()"><span>Copy</span><span class="ctx-shortcut">⌘C</span></div>
+  <div class="ctx-item" onclick="ctxPaste()"><span>Paste</span><span class="ctx-shortcut">⌘V</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="selectAll()"><span>Select All</span><span class="ctx-shortcut">⌘A</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="duplicateLine()"><span>Duplicate Line</span><span class="ctx-shortcut">⌘D</span></div>
+  <div class="ctx-item" onclick="deleteLine()"><span>Delete Line</span><span class="ctx-shortcut">⌘⇧K</span></div>
+  <div class="ctx-item" onclick="commentLine()"><span>Toggle Comment</span><span class="ctx-shortcut">⌘/</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="toUpperCase()"><span>UPPERCASE</span></div>
+  <div class="ctx-item" onclick="toLowerCase()"><span>lowercase</span></div>
+  <div class="ctx-item" onclick="indentLines()"><span>Indent</span><span class="ctx-shortcut">Tab</span></div>
+</div>
+
+<!-- SAVE AS MODAL -->
+<div class="modal-overlay" id="saveas-modal">
+  <div class="modal">
+    <h3>Save As</h3>
+    <input id="saveas-name" type="text" placeholder="filename.html" />
+    <div class="modal-btns">
+      <button class="modal-btn secondary" onclick="closeModal('saveas-modal')">Cancel</button>
+      <button class="modal-btn primary" onclick="confirmSaveAs()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- GOTO LINE MODAL -->
+<div class="modal-overlay" id="goto-modal">
+  <div class="modal">
+    <h3>Go to Line</h3>
+    <input id="goto-input" type="number" min="1" placeholder="Line number..." />
+    <div class="modal-btns">
+      <button class="modal-btn secondary" onclick="closeModal('goto-modal')">Cancel</button>
+      <button class="modal-btn primary" onclick="confirmGoto()">Go</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div id="notif"></div>
+
+<script>
+const editor = document.getElementById('editor');
+const lineNumbers = document.getElementById('line-numbers');
+const tabBar = document.getElementById('tab-bar');
+const newTabBtn = document.getElementById('new-tab-btn');
+const treeList = document.getElementById('tree-list');
+let fontSize = 13;
+let currentTabId = null;
+let tabCounter = 0;
+let tabs = {};
+let undoStack = {};
+let redoStack = {};
+let lastSaved = {};
+let treeVisible = true;
+let minimapVisible = true;
+const COLORS = ['#89b4fa','#cba6f7','#a6e3a1','#f9e2af','#f38ba8','#94e2d5','#fab387'];
+
+function genId() { return 'tab_' + (++tabCounter); }
+
+function newFile(content = '', name = null, lang = null) {
+  const id = genId();
+  const filename = name || `untitled_${tabCounter}.html`;
+  const ext = filename.split('.').pop().toLowerCase();
+  const detectedLang = lang || extToLang(ext);
+  const defaultContent = content || getTemplate(detectedLang);
+  tabs[id] = { id, name: filename, content: defaultContent, lang: detectedLang, modified: false };
+  undoStack[id] = [];
+  redoStack[id] = [];
+  lastSaved[id] = defaultContent;
+  renderTab(id);
+  switchTab(id);
+  if (lang) document.getElementById('lang-select').value = lang;
+  updateTreeItem(id);
+  return id;
+}
+
+function extToLang(ext) {
+  const m = { html:'html', htm:'html', css:'css', js:'js', mjs:'js', ts:'js',
+    py:'python', java:'java', json:'json', xml:'xml', md:'markdown',
+    sql:'sql', sh:'bash', bash:'bash', r:'r', rb:'plain', php:'html' };
+  return m[ext] || 'plain';
+}
+
+function getTemplate(lang) {
+  const t = {
+    html: `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>Document</title>\n</head>\n<body>\n  \n</body>\n</html>`,
+    css: `/* Styles */\n\nbody {\n  margin: 0;\n  font-family: sans-serif;\n}\n`,
+    js: `// JavaScript\n\n'use strict';\n\nfunction main() {\n  \n}\n\nmain();\n`,
+    python: `# Python\n\ndef main():\n    pass\n\nif __name__ == '__main__':\n    main()\n`,
+    java: `public class Main {\n    public static void main(String[] args) {\n        \n    }\n}\n`,
+    json: `{\n  \n}\n`,
+    xml: `<?xml version="1.0" encoding="UTF-8"?>\n<root>\n  \n</root>\n`,
+    markdown: `# Title\n\n## Section\n\nContent here.\n`,
+    sql: `-- SQL Query\n\nSELECT *\nFROM table_name\nWHERE condition;\n`,
+    bash: `#!/bin/bash\n\n# Script\nset -e\n\necho "Hello"\n`,
+    r: `# R Script\n\nlibrary(tidyverse)\n\n`,
+  };
+  return t[lang] || '';
+}
+
+function renderTab(id) {
+  const tab = tabs[id];
+  const el = document.createElement('div');
+  el.className = 'tab' + (tab.modified ? ' modified' : '');
+  el.id = 'tab_el_' + id;
+  el.dataset.id = id;
+  const colorIdx = parseInt(id.replace('tab_','')) % COLORS.length;
+  el.innerHTML = `
+    <span class="tab-dot" style="background:${COLORS[colorIdx]}"></span>
+    <span class="tab-name">${tab.name}</span>
+    <span class="tab-close" onclick="closeTab(event,'${id}')">×</span>
+  `;
+  el.onclick = (e) => { if (!e.target.classList.contains('tab-close')) switchTab(id); };
+  tabBar.insertBefore(el, newTabBtn);
+}
+
+function switchTab(id) {
+  if (currentTabId) {
+    tabs[currentTabId].content = editor.value;
+    document.getElementById('tab_el_' + currentTabId)?.classList.remove('active');
+  }
+  currentTabId = id;
+  const tab = tabs[id];
+  editor.value = tab.content;
+  document.getElementById('tab_el_' + id)?.classList.add('active');
+  document.getElementById('lang-select').value = tab.lang;
+  document.getElementById('status-lang').textContent = tab.lang.toUpperCase();
+  updateLineNumbers();
+  updateStatus();
+  updateCursor();
+  editor.focus();
+  updateTreeHighlight();
+}
+
+function closeTab(e, id) {
+  e.stopPropagation();
+  const tabIds = Object.keys(tabs);
+  if (tabIds.length === 1) { newFile(); }
+  const el = document.getElementById('tab_el_' + id);
+  if (el) el.remove();
+  const idx = tabIds.indexOf(id);
+  delete tabs[id];
+  delete undoStack[id];
+  delete redoStack[id];
+  delete lastSaved[id];
+  if (currentTabId === id) {
+    const remaining = Object.keys(tabs);
+    if (remaining.length) switchTab(remaining[Math.max(0, idx - 1)] || remaining[0]);
+  }
+  updateTree();
+}
+
+function onEdit() {
+  if (!currentTabId) return;
+  const tab = tabs[currentTabId];
+  tab.content = editor.value;
+  tab.modified = (tab.content !== lastSaved[currentTabId]);
+  const el = document.getElementById('tab_el_' + currentTabId);
+  if (el) el.className = 'tab active' + (tab.modified ? ' modified' : '');
+  updateLineNumbers();
+  updateStatus();
+  updateMinimap();
+}
+
+function updateLineNumbers() {
+  const lines = editor.value.split('\n');
+  const cursorPos = editor.selectionStart;
+  const textBefore = editor.value.substring(0, cursorPos);
+  const activeLine = textBefore.split('\n').length - 1;
+  lineNumbers.innerHTML = lines.map((_, i) =>
+    `<span class="line-num${i === activeLine ? ' active' : ''}" onclick="goToLine(${i+1})">${i + 1}</span>`
+  ).join('');
+  lineNumbers.scrollTop = editor.scrollTop;
+}
+
+function updateStatus() {
+  const val = editor.value;
+  const lines = val.split('\n');
+  const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+  document.getElementById('status-lines').textContent = lines.length + ' lines';
+  document.getElementById('status-words').textContent = words + ' words';
+  document.getElementById('status-chars').textContent = val.length + ' chars';
+}
+
+function updateCursor() {
+  const pos = editor.selectionStart;
+  const text = editor.value.substring(0, pos);
+  const lines = text.split('\n');
+  const ln = lines.length;
+  const col = lines[lines.length - 1].length + 1;
+  document.getElementById('status-pos').textContent = `Ln ${ln}, Col ${col}`;
+  updateLineNumbers();
+}
+
+function syncScroll() {
+  lineNumbers.scrollTop = editor.scrollTop;
+  updateMinimap();
+}
+
+function handleKey(e) {
+  const meta = e.metaKey || e.ctrlKey;
+
+  if (meta && e.key === 's') { e.preventDefault(); e.shiftKey ? saveAs() : saveFile(); return; }
+  if (meta && e.key === 'n') { e.preventDefault(); newFile(); return; }
+  if (meta && e.key === 'o') { e.preventDefault(); openFile(); return; }
+  if (meta && e.key === 'f') { e.preventDefault(); toggleFind(); return; }
+  if (meta && e.key === 'g') { e.preventDefault(); showGoto(); return; }
+  if (meta && e.key === 'a') { e.preventDefault(); editor.select(); return; }
+  if (meta && e.key === 'd') { e.preventDefault(); duplicateLine(); return; }
+  if (meta && e.key === '/') { e.preventDefault(); commentLine(); return; }
+  if (meta && e.key === '=') { e.preventDefault(); increaseFontSize(); return; }
+  if (meta && e.key === '-') { e.preventDefault(); decreaseFontSize(); return; }
+  if (meta && e.shiftKey && e.key === 'k') { e.preventDefault(); deleteLine(); return; }
+
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const start = editor.selectionStart;
+    const end = editor.selectionEnd;
+    if (start === end) {
+      insertAt(start, '  ');
+      editor.selectionStart = editor.selectionEnd = start + 2;
+    } else {
+      indentLines();
+    }
+    onEdit();
+    return;
+  }
+
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const pos = editor.selectionStart;
+    const lines = editor.value.substring(0, pos).split('\n');
+    const currentLine = lines[lines.length - 1];
+    const indent = currentLine.match(/^(\s*)/)[1];
+    const extra = currentLine.trimEnd().endsWith('{') || currentLine.trimEnd().endsWith(':') ? '  ' : '';
+    insertAt(pos, '\n' + indent + extra);
+    editor.selectionStart = editor.selectionEnd = pos + 1 + indent.length + extra.length;
+    onEdit();
+    return;
+  }
+
+  setTimeout(updateCursor, 0);
+}
+
+function insertAt(pos, text) {
+  const val = editor.value;
+  editor.value = val.substring(0, pos) + text + val.substring(editor.selectionEnd);
+}
+
+function saveFile() {
+  if (!currentTabId) return;
+  const tab = tabs[currentTabId];
+  lastSaved[currentTabId] = tab.content;
+  tab.modified = false;
+  const el = document.getElementById('tab_el_' + currentTabId);
+  if (el) el.className = 'tab active';
+
+  const blob = new Blob([tab.content], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = tab.name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  notify('Saved: ' + tab.name);
+}
+
+function saveAs() {
+  if (!currentTabId) return;
+  document.getElementById('saveas-name').value = tabs[currentTabId].name;
+  document.getElementById('saveas-modal').classList.add('visible');
+  setTimeout(() => document.getElementById('saveas-name').focus(), 50);
+}
+
+function confirmSaveAs() {
+  const name = document.getElementById('saveas-name').value.trim();
+  if (!name) return;
+  tabs[currentTabId].name = name;
+  const ext = name.split('.').pop().toLowerCase();
+  tabs[currentTabId].lang = extToLang(ext);
+  document.getElementById('lang-select').value = tabs[currentTabId].lang;
+  document.getElementById('status-lang').textContent = tabs[currentTabId].lang.toUpperCase();
+  const el = document.getElementById('tab_el_' + currentTabId);
+  if (el) el.querySelector('.tab-name').textContent = name;
+  closeModal('saveas-modal');
+  saveFile();
+  updateTree();
+}
+
+function openFile() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '*/*';
+  input.multiple = true;
+  input.onchange = (e) => {
+    Array.from(e.target.files).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const ext = file.name.split('.').pop().toLowerCase();
+        newFile(ev.target.result, file.name, extToLang(ext));
+      };
+      reader.readAsText(file);
+    });
+  };
+  input.click();
+}
+
+function setLanguage(lang) {
+  if (!currentTabId) return;
+  tabs[currentTabId].lang = lang;
+  document.getElementById('status-lang').textContent = lang.toUpperCase();
+}
+
+function undoAction() { document.execCommand('undo'); onEdit(); }
+function redoAction() { document.execCommand('redo'); onEdit(); }
+
+function duplicateLine() {
+  const pos = editor.selectionStart;
+  const val = editor.value;
+  const before = val.substring(0, pos);
+  const lineStart = before.lastIndexOf('\n') + 1;
+  const lineEnd = val.indexOf('\n', pos);
+  const end = lineEnd === -1 ? val.length : lineEnd;
+  const line = val.substring(lineStart, end);
+  editor.value = val.substring(0, end) + '\n' + line + val.substring(end);
+  editor.selectionStart = editor.selectionEnd = end + 1 + (pos - lineStart);
+  onEdit();
+}
+
+function deleteLine() {
+  const pos = editor.selectionStart;
+  const val = editor.value;
+  const before = val.substring(0, pos);
+  const lineStart = before.lastIndexOf('\n') + 1;
+  let lineEnd = val.indexOf('\n', pos);
+  lineEnd = lineEnd === -1 ? val.length : lineEnd + 1;
+  editor.value = val.substring(0, lineStart) + val.substring(lineEnd);
+  editor.selectionStart = editor.selectionEnd = lineStart;
+  onEdit();
+}
+
+function commentLine() {
+  const lang = tabs[currentTabId]?.lang || 'plain';
+  const commentChar = { html: ['<!-- ', ' -->'], css: ['/* ', ' */'], js: '// ',
+    python: '# ', java: '// ', json: null, xml: ['<!-- ', ' -->'],
+    markdown: null, sql: '-- ', bash: '# ', r: '# ' }[lang];
+  if (!commentChar) return;
+  const pos = editor.selectionStart;
+  const val = editor.value;
+  const before = val.substring(0, pos);
+  const lineStart = before.lastIndexOf('\n') + 1;
+  const lineEnd = val.indexOf('\n', pos);
+  const end = lineEnd === -1 ? val.length : lineEnd;
+  const line = val.substring(lineStart, end);
+  let newLine;
+  if (Array.isArray(commentChar)) {
+    newLine = line.startsWith(commentChar[0])
+      ? line.slice(commentChar[0].length, -commentChar[1].length)
+      : commentChar[0] + line + commentChar[1];
+  } else {
+    newLine = line.startsWith(commentChar) ? line.slice(commentChar.length) : commentChar + line;
+  }
+  editor.value = val.substring(0, lineStart) + newLine + val.substring(end);
+  editor.selectionStart = editor.selectionEnd = pos + (newLine.length - line.length);
+  onEdit();
+}
+
+function indentLines() {
+  const start = editor.selectionStart;
+  const end = editor.selectionEnd;
+  const val = editor.value;
+  const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+  const chunk = val.substring(lineStart, end);
+  const indented = chunk.split('\n').map(l => '  ' + l).join('\n');
+  editor.value = val.substring(0, lineStart) + indented + val.substring(end);
+  editor.selectionStart = start + 2;
+  editor.selectionEnd = end + indented.split('\n').length * 2;
+  onEdit();
+}
+
+function toUpperCase() {
+  const s = editor.selectionStart, e = editor.selectionEnd;
+  const val = editor.value;
+  const sel = val.substring(s, e).toUpperCase();
+  editor.value = val.substring(0, s) + sel + val.substring(e);
+  editor.selectionStart = s; editor.selectionEnd = s + sel.length;
+  onEdit();
+}
+
+function toLowerCase() {
+  const s = editor.selectionStart, e = editor.selectionEnd;
+  const val = editor.value;
+  const sel = val.substring(s, e).toLowerCase();
+  editor.value = val.substring(0, s) + sel + val.substring(e);
+  editor.selectionStart = s; editor.selectionEnd = s + sel.length;
+  onEdit();
+}
+
+function selectAll() { editor.select(); }
+
+function goToLine(n) {
+  const lines = editor.value.split('\n');
+  let pos = 0;
+  for (let i = 0; i < Math.min(n - 1, lines.length); i++) pos += lines[i].length + 1;
+  editor.selectionStart = editor.selectionEnd = pos;
+  editor.focus();
+  updateCursor();
+}
+
+function showGoto() {
+  document.getElementById('goto-modal').classList.add('visible');
+  setTimeout(() => document.getElementById('goto-input').focus(), 50);
+}
+
+function confirmGoto() {
+  const n = parseInt(document.getElementById('goto-input').value);
+  if (!isNaN(n)) goToLine(n);
+  closeModal('goto-modal');
+}
+
+let findVisible = false;
+function toggleFind() {
+  findVisible = !findVisible;
+  const bar = document.getElementById('find-bar');
+  bar.classList.toggle('visible', findVisible);
+  if (findVisible) setTimeout(() => document.getElementById('find-input').focus(), 50);
+}
+
+function findKeydown(e) {
+  if (e.key === 'Enter') e.shiftKey ? findPrev() : findNext();
+  if (e.key === 'Escape') toggleFind();
+}
+
+let findMatches = [];
+let findIdx = -1;
+
+function findAll() {
+  const term = document.getElementById('find-input').value;
+  findMatches = [];
+  if (!term) { document.getElementById('find-count').textContent = ''; return; }
+  const val = editor.value;
+  const re = new RegExp(escapeRe(term), 'gi');
+  let m;
+  while ((m = re.exec(val)) !== null) findMatches.push(m.index);
+  document.getElementById('find-count').textContent = findMatches.length ? `${findMatches.length} matches` : 'No matches';
+}
+
+function findNext() {
+  findAll();
+  if (!findMatches.length) return;
+  findIdx = (findIdx + 1) % findMatches.length;
+  highlightMatch(findIdx);
+}
+
+function findPrev() {
+  findAll();
+  if (!findMatches.length) return;
+  findIdx = (findIdx - 1 + findMatches.length) % findMatches.length;
+  highlightMatch(findIdx);
+}
+
+function highlightMatch(idx) {
+  const term = document.getElementById('find-input').value;
+  const pos = findMatches[idx];
+  editor.focus();
+  editor.selectionStart = pos;
+  editor.selectionEnd = pos + term.length;
+  updateCursor();
+}
+
+function replaceOne() {
+  const term = document.getElementById('find-input').value;
+  const rep = document.getElementById('replace-input').value;
+  const s = editor.selectionStart, e = editor.selectionEnd;
+  if (editor.value.substring(s, e).toLowerCase() === term.toLowerCase()) {
+    editor.value = editor.value.substring(0, s) + rep + editor.value.substring(e);
+    onEdit();
+  }
+  findNext();
+}
+
+function replaceAll() {
+  const term = document.getElementById('find-input').value;
+  const rep = document.getElementById('replace-input').value;
+  if (!term) return;
+  const count = (editor.value.match(new RegExp(escapeRe(term), 'gi')) || []).length;
+  editor.value = editor.value.replace(new RegExp(escapeRe(term), 'gi'), rep);
+  onEdit();
+  notify(`Replaced ${count} occurrence(s)`);
+}
+
+function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+function increaseFontSize() { fontSize = Math.min(fontSize + 1, 28); editor.style.fontSize = fontSize + 'px'; lineNumbers.style.fontSize = fontSize + 'px'; lineNumbers.style.lineHeight = '1.6'; updateLineNumbers(); }
+function decreaseFontSize() { fontSize = Math.max(fontSize - 1, 9); editor.style.fontSize = fontSize + 'px'; lineNumbers.style.fontSize = fontSize + 'px'; updateLineNumbers(); }
+
+function toggleTree() {
+  treeVisible = !treeVisible;
+  document.getElementById('file-tree').classList.toggle('hidden', !treeVisible);
+}
+
+function toggleMinimap() {
+  minimapVisible = !minimapVisible;
+  document.getElementById('minimap').classList.toggle('hidden', !minimapVisible);
+}
+
+function updateTree() {
+  treeList.innerHTML = '';
+  Object.values(tabs).forEach(tab => updateTreeItem(tab.id));
+}
+
+function updateTreeItem(id) {
+  let existing = document.getElementById('tree_' + id);
+  if (existing) { existing.querySelector('span').textContent = tabs[id].name; return; }
+  const tab = tabs[id];
+  const item = document.createElement('div');
+  item.className = 'tree-item' + (id === currentTabId ? ' active' : '');
+  item.id = 'tree_' + id;
+  const ext = tab.name.split('.').pop();
+  const icons = { html:'📄', css:'🎨', js:'⚡', py:'🐍', java:'☕', json:'📋', xml:'📑', md:'📝', sql:'🗃', sh:'⚙', r:'📊' };
+  item.innerHTML = `<span class="tree-icon">${icons[ext] || '📄'}</span><span>${tab.name}</span>`;
+  item.onclick = () => switchTab(id);
+  treeList.appendChild(item);
+}
+
+function updateTreeHighlight() {
+  document.querySelectorAll('.tree-item').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById('tree_' + currentTabId);
+  if (el) el.classList.add('active');
+}
+
+function updateMinimap() {
+  const canvas = document.getElementById('minimap-canvas');
+  const ctx = canvas.getContext('2d');
+  const lines = editor.value.split('\n');
+  const W = 80, LH = 2.5;
+  canvas.width = W;
+  canvas.height = Math.max(lines.length * LH, editor.offsetHeight);
+  canvas.style.height = canvas.height + 'px';
+  ctx.fillStyle = '#1e1e2e';
+  ctx.fillRect(0, 0, W, canvas.height);
+  lines.forEach((line, i) => {
+    const chars = line.substring(0, 60);
+    if (chars.trim()) {
+      ctx.fillStyle = 'rgba(205,214,244,0.35)';
+      ctx.fillRect(4, i * LH, Math.min(chars.length * 0.9, W - 8), 1.5);
+    }
+  });
+  const totalH = lines.length * LH;
+  const viewH = (editor.clientHeight / editor.scrollHeight) * totalH;
+  const viewTop = (editor.scrollTop / editor.scrollHeight) * totalH;
+  const vp = document.getElementById('minimap-viewport');
+  vp.style.top = viewTop + 'px';
+  vp.style.height = viewH + 'px';
+}
+
+let ctxTarget = null;
+function showCtxMenu(e) {
+  e.preventDefault();
+  ctxTarget = e.target;
+  const menu = document.getElementById('ctx-menu');
+  menu.style.display = 'block';
+  menu.style.left = Math.min(e.clientX, window.innerWidth - 180) + 'px';
+  menu.style.top = Math.min(e.clientY, window.innerHeight - 280) + 'px';
+}
+
+document.addEventListener('click', () => {
+  document.getElementById('ctx-menu').style.display = 'none';
+});
+
+function ctxCut() { document.execCommand('cut'); }
+function ctxCopy() { document.execCommand('copy'); }
+function ctxPaste() { editor.focus(); document.execCommand('paste'); }
+
+function menuAction(m) {
+  const actions = {
+    file: () => {
+      const choice = prompt('File menu:\n1. New\n2. Open\n3. Save\n4. Save As\n5. Close Tab\n\nEnter number:');
+      if (choice === '1') newFile();
+      else if (choice === '2') openFile();
+      else if (choice === '3') saveFile();
+      else if (choice === '4') saveAs();
+      else if (choice === '5' && currentTabId) closeTab({ stopPropagation:()=>{} }, currentTabId);
+    },
+    edit: () => {
+      const choice = prompt('Edit menu:\n1. Undo\n2. Redo\n3. Cut\n4. Copy\n5. Select All\n6. Duplicate Line\n7. Delete Line\n8. Toggle Comment\n\nEnter number:');
+      if (choice === '1') undoAction();
+      else if (choice === '2') redoAction();
+      else if (choice === '3') ctxCut();
+      else if (choice === '4') ctxCopy();
+      else if (choice === '5') selectAll();
+      else if (choice === '6') duplicateLine();
+      else if (choice === '7') deleteLine();
+      else if (choice === '8') commentLine();
+    },
+    view: () => {
+      const choice = prompt('View menu:\n1. Toggle File Panel\n2. Toggle Minimap\n3. Zoom In\n4. Zoom Out\n\nEnter number:');
+      if (choice === '1') toggleTree();
+      else if (choice === '2') toggleMinimap();
+      else if (choice === '3') increaseFontSize();
+      else if (choice === '4') decreaseFontSize();
+    },
+    search: () => toggleFind(),
+    format: () => {
+      const choice = prompt('Format:\n1. UPPERCASE\n2. lowercase\n3. Indent\n\nEnter number:');
+      if (choice === '1') toUpperCase();
+      else if (choice === '2') toLowerCase();
+      else if (choice === '3') indentLines();
+    },
+    macro: () => notify('Macro recording coming soon'),
+    plugins: () => notify('Plugin system — coming soon'),
+  };
+  actions[m]?.();
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('visible'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('visible'); });
+  m.addEventListener('keydown', (e) => { if (e.key === 'Escape') m.classList.remove('visible'); });
+});
+
+let notifTimer;
+function notify(msg) {
+  const n = document.getElementById('notif');
+  n.textContent = msg;
+  n.classList.add('show');
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => n.classList.remove('show'), 2200);
+}
+
+document.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); saveFile(); }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'n') { e.preventDefault(); newFile(); }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'o') { e.preventDefault(); openFile(); }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'f') { e.preventDefault(); toggleFind(); }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'g') { e.preventDefault(); showGoto(); }
+});
+
+document.getElementById('goto-input')?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') confirmGoto();
+  if (e.key === 'Escape') closeModal('goto-modal');
+});
+
+document.getElementById('saveas-name')?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') confirmSaveAs();
+  if (e.key === 'Escape') closeModal('saveas-modal');
+});
+
+// Init with a welcome file
+newFile(
+`<!-- Welcome to Notepad++ Mac Edition -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hello World</title>
+</head>
+<body>
+  <h1>Hello, World!</h1>
+  <p>Start coding here.</p>
+</body>
+</html>`,
+  'index.html', 'html'
+);
+
+updateMinimap();
+</script>
+</body>
+</html>
